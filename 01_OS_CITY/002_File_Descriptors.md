@@ -89,7 +89,7 @@ then in terms of process descriptor if i am not wrong i tried cat /proc/<process
 | FD 7 | /dev/urandom | CHR | Character device used for generating cryptographically secure random numbers. |
 | FD 8 | Shared Memory Object | SHM | A block of RAM shared directly between two or more running programs. |
 | FD 9 | Epoll Instance | EPOLL | A special monitoring FD used to watch other FDs for activity (crucial for fast servers). |
-| FD 10 | Event Timer | TIMERFD | A timer built into the kernel that delivers countdown alerts directly through an FD. |
+| FD 10 | Event Timer | TimerFD | A timer built into the kernel that delivers countdown alerts directly through an FD. |
 
 
  ##### If i do: 
@@ -203,11 +203,11 @@ You have incredible intuition. You are exactly right about how it splits between
     * where all the process are connected via underground wires
     * and one just like the main plot we were talkina about 
     * if we look at the exact point i can see that 
-        - task_struct inside file_struct 
+        - file_struct inside task_struct
         - inside file struct the same infomation 
         - as the main shelve is stored in paper, 
         - and it directly connected to the anotehr building 
-        - inside the fortress much deeper inside an area of kernel memory space,
+        - inside the fortress much deeper inside an area of KERNEL MEMORY SPACE,
         - known as STRUCT file which contain 
             * f_pos and f_flags 
             * just you exlained, and 
@@ -239,7 +239,7 @@ Here is exactly how they look inside that deepest building of your kernel fortre
   - Dentries are kept in a highly optimized RAM cache (the Dentry Cache or dcache) -> [Seperate list of Shining Stack]
   - When your code opens a path
   - the kernel doesn't scan the hard drive to find the file
-  - [It look at the list of SHINING STACK -> And Points the Fruit of Sole. ]
+  - [It look at the list of (Dentry) SHINING STACK -> And Points the Fruit of Sole. INODE ]
 
 ##### 2. The Inode: [Frust of SOLE]
   - "[STRUCT ***inode***]" - the ABSOLUTE PHYSICAL TRUTH= SOUL of a resource. 
@@ -251,7 +251,6 @@ Here is exactly how they look inside that deepest building of your kernel fortre
     * timestamps 
     * crucially, [**POINTERS TO THE ACTUAL PHYSICAL DATA BLOCKS ON THE DISK**] (or network buffers/RAM pipes).
   * Uniqueness: Every unique resource on a filesystem has exactly one inode number.
-
 
 ------------------------------
  (CRITICAL EXECUTION INFO)<including> [FILE DESCRIPTORS], CPU reg, memory limit, Program State </including> [ Your Address Space Plot ] 

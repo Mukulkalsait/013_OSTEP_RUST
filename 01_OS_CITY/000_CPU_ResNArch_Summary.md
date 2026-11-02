@@ -10,15 +10,15 @@
       + [CSR]: Code Segment Reg -> 16bit => last 2 bit (0,1,2,3) CPL determined
       + > [CPL]: Current Previliged Level (x86_64) = Rings(0,1,2,3) 0->kernel, 1/2 I/O driver , 3 user.
       + RAM : TSS => Task State Seg.
-  - > ARM: [CPSR-CurrentProgramStateReg] => ExecutionLevel + [ASF]:ALU_State_flag. 
-      + > [EL] : Exception Level (ARM64) = EL(0,1,2) 0-User, 1-kernel, 2-Hyper-V
+  - > ARM: [CPSR-CurrentProgramStateReg] => Exception Level + [ASF]:ALU_State_flag. 
+      + > [SP_EL] : StackPointer Exception Level (ARM64) = EL(0,1,2) 0-User, 1-kernel, 2-Hyper-V
 
-| CPU | Name | User | Kernel | Other | 
-| --- | --- | --- | --- | --- |
-| x86_64 | Current Previliged Level | Ring 3 | Ring 0 | Ring 1/2 => IO Drivers |
-|  | ==Lower 2 bytes or CSR== | ==total 16bit== | ==last2bit== | ==Val(0,1,2,3)== |
-| ARM64 | Exception Levels | EL0 | EL1 | EL2 (Hypervisor) | 
-|  | ==+ ALU-StateFlag== | ==Z,C,N,O== |  |[Zero,Carry,Negative,oVerdrive]  | 
+| CPU    | Name                     | User            | Kernel       | Other                           |     |
+| ------ | ------------------------ | --------------- | ------------ | ------------------------------- | --- |
+| x86_64 | Current Previliged Level | Ring 3          | Ring 0       | Ring 1/2 => IO Drivers          |     |
+|        | ==Lower 2 bytes or CSR== | ==total 16bit== | ==last2bit== | ==Val(0,1,2,3)==                |     |
+| ARM64  | Exception Levels         | SP_EL0          | SP_EL1       | SP_EL2 (Hypervisor)             |     |
+|        | ==+ ALU-StateFlag==      | ==Z,C,N,O==     |              | [Zero,Carry,Negative,oVerdrive] |     |
   - > Privileged Instruction -> (Critical Task, I/O access, keral mode only.)
   - CPU::Hardware_block -> block execution of process at HARDWARE level.
   - R[SP]/[SP]:[{Register}(Stack Pointer)] Phy_reg -> 64bit Physical-Mem-Addr of Kernel Stack in RAM.
@@ -27,21 +27,31 @@
 #### ARM 64:
   - [BR] Banked Registors
   - CPU build multi-Stack-Ptr-Reg-into Silicon.
-  - TrapSwitch => Elevate EL1 => Elevation changes [CPU Wiring]
+  - TrapSwitch => Elevate SP_EL1 => Elevation changes [CPU Wiring]
     + CpuWiring => Disconnect SP_EL0 -> hook SP_EL1 
     + Wiring change => No softwear COPY Move needed.
     + HW physically Track everyting.
 
 [***You asked: Doesn't x86_64 have RSP0, RSP1, RSP2, and RSP3 just like ARM64 has SP_EL0 and SP_EL1?
-The critical difference is where they physically exist:
-• On x86_64: The processor only contains one physical RSP register inside the silicon chip. The names RSP0, RSP1, and RSP2 are just text labels inside a text document (the TSS structure) sitting out in your RAM sticks. The CPU does not have a transistor cluster named RSP0. It must read RAM to figure out what number to overwrite RSP with.
-• On ARM64: The processor actually builds multiple distinct stack pointer registers into the silicon chip. SP_EL0 is a physical set of transistors, and SP_EL1 is a completely separate physical set of transistors right next to it.***]
+  The CRITICAL DIFFERENCE is WHERE THEY PHYSICALLY EXIST:
+..................................................................................
+ 🐎 On x86_64: 
+      The processor only contains one physical RSP register on silicon.
+      The names RSP0, RSP1, and RSP2 are JUST TEXT LABELS in TSS structure.
+      The CPU does not have a transistor cluster named RSP0. 
+      It reads TSS to figure out what number to overwrite RSP with.
+..................................................................................
+ 🛻 On ARM64: 
+      Processor actually builds multiple distinct stack pointer registers ON silicon.
+      SP_EL0 is a physical set of transistors
+      SP_EL1 is a completely separate physical set of transistors right next to it.
+..................................................................................***]
 
 
 ```text 
             |-> SP_EL0(Physical Storage) : User Stack 👨 
             |
-SP WIRES -> |🔘 (Electronic Swich ) / Multiplexer Controlled by CPSR mode
+SP WIRES -> 🔘 (Electronic Swich ) / Multiplexer Controlled by CPSR mode
             |
             |-> SP_EL1(Physical Storage) : Kernal Stack 🔱  
 ```
@@ -148,7 +158,7 @@ fn arm64_hardware_trap_handler() {
     | --System Bus wires-->| --Sys-Bus-->|----> Offset 4: [KSP] |
     | |  | +---------------------+ |
 
-  - RST0: Phy-CPU [INCREDIBLY FAST TRANSISTORS] -> Only 64-bit Data => Os store StackPointer of Ring0
+  - RST0: Currently present on INCREDIBLY FAST Phy-CPU-Treansistor:=[RST]-> Only 64-bit Data => Os store StackPointer of Ring0
   - BOOT SETUP TR:  
     - KERNAL > "[SBM]" (SECURE BOOT MEM) => TSS::new() {Struct Defined in CPU}
   - [IST] => Interrupt Stack Table (O to 7) -> OS use High Priority Intruptions.
@@ -156,11 +166,11 @@ fn arm64_hardware_trap_handler() {
     + Lives in TSS (ram) use TR Logical CPUs.
     + Emergency Handlers -> Doubld Fault(#DF) , Non-MaskableInterrupt(#nmi), (#MC).
 
-| RSP0|TSS|Privilege elevation Ring 3->0|Standard SysCall, Page Faults, regular HW interrupts|
-| - | - | - | -  |
-|Stack Pointer| Where It's Located|  Trigger Condition|Common Real-World Use|
-|RSP1 / RSP2|TSS|Privilege elevation to Ring 1 / Ring 2|Unused by modern OSes|
-| IST1 – IST7|TSS-IST)| BluePrint=[IDT](Interrupt Descriptor Table) |Emergency handlers (Double Faults, NMI, Kernel Debugging) |
+| RSP0          | TSS                | Privilege elevation Ring 3->0               | Standard SysCall, Page Faults, regular HW interrupts      |
+| ------------- | ------------------ | ------------------------------------------- | --------------------------------------------------------- |
+| Stack Pointer | Where It's Located | Trigger Condition                           | Common Real-World Use                                     |
+| RSP1 / RSP2   | TSS                | Privilege elevation to Ring 1 / Ring 2      | Unused by modern OSes                                     |
+| IST1 – IST7   | TSS-IST)           | BluePrint=[IDT](Interrupt Descriptor Table) | Emergency handlers (Double Faults, NMI, Kernel Debugging) |
   > [ALL 7 ISTS]: Usage:
   > This 7 are [isolated, dedicated blocks of RAM] stored Untouched for Catastrophic Fallback of OS CRS (Current Running Stack).
   ```text 
@@ -194,7 +204,7 @@ fn arm64_hardware_trap_handler() {
   + **ALL ABOVE ARE SEPERATE FOR 1 LOGICAL CPU**
     
  
-### [i5-13500HX] Contents
+###  [i5-13500HX] Contents
 > Unicore =>  
   + [Memory Controller + PCIE Controller]:==Northbridge== + **iGPU**
   + Central Traffic Cop : Routing data in
@@ -370,62 +380,8 @@ if TRAP::SUCCESS {
 
 🚓 IA32_STAR           -> 0xC000,0081-> TargetCodeSeg->CS & StackSeg->SS Selector => Instant overwrite CS reg -> Previlige UP |
 🚀 IA32_LSTAR          -> 0xC000,0082-> KernalSYS CALL Entrypoint Addr => its value copied into RIP directly -> DONE |
-x -----------          -> 0xC000,0083-> ------
+x  ??????????          -> 0xC000,0083-> ??????
 🚩 IA32_FMASK          -> 0xC000,0084-> SYS FLAG🚩 Mask-> AutoClear Certain Bits in R-Flags reg, during Transition. |
   IA32_KernEL_GS_BASE -> 0xC000,0102-> Active Thread's Kernal Stack => Finding Kernal Core Data |
-
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

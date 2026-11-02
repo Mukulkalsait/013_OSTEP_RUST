@@ -22,7 +22,7 @@
       - + 2 bits, the CPL can be a number from 0 to 3 (binary 00, 01, 10, or 11).
 
   * In ARM64: 
-    - EL:[Exception Levels] => EL0,EL1,EL2.
+    - SP_EL:[StackPointer_Exception Levels] => EL0,EL1,EL2.
 
 | CPU | Name | User | Kernel | Other | 
 | --- | --- | --- | --- | --- |
@@ -34,8 +34,8 @@
 
   * What it does physically: 
     - IF CPU gets [Previliged Instruction] (like modifying memory tables or halting the CPU),
-    - CPU CHECKS -> [CPL / EL] 
-    - If bits -> "User Mode" (Ring 3/EL0),
+    - CPU CHECKS -> [CPL / SPEL] 
+    - If bits -> "User Mode" (Ring 3/SP_EL0),
        - ⛔ CPU hardware PHYSICAL-BLOCKS -> instruction & EXECUTION.
        - ⛔  throws an EXCEPTION.
 

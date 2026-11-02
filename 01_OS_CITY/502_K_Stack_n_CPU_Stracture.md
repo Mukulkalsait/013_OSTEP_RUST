@@ -553,3 +553,32 @@ Key Takeaways for OSTEP Chapter 4 & 5 (Context Switching):
 Would you like to trace how OSTEP's Context Switch routine saves these distinct registers (RSP vs SP_EL0/1) to a process's Thread Control Block (TCB) when pausing one program to run another?
 
 
+###  SP_EL0 and EL DIFFERENCE IN.
+
+Yes, they are different but connected things.
+Think of EL as a status or a rank, while SP_EL0 and SP_EL1 are the physical tools assigned to that rank.
+Here is the exact difference:
+
+1. EL (Exception Level) — The Rank
+
+EL stands for Exception Level [ARM64]. It is a number (from 0 to 3) that represents the current privilege state of the CPU. It tells the hardware what the CPU is allowed to do at this exact microsecond.
+• EL0: User Mode (for normal apps).
+• EL1: Kernel Mode (for the Operating System).
+• EL2: Hypervisor Mode (for virtual machines).
+• EL3: Secure Monitor Mode (firmware/highest security).
+The current EL number is tracked inside a hardware status register called the CPSR (Current Program Status Register).
+
+2. SP_EL0 and SP_EL1 — The Physical Tools
+
+These are the Stack Pointer registers (the physical transistor storage blocks inside the CPU chip).
+Because ARM64 uses Banked Registers, it builds a separate, dedicated Stack Pointer tool for each rank so they don't interfere with each other:
+• SP_EL0 is the physical register used when the CPU is running at rank EL0 (User application stack).
+• SP_EL1 is a completely separate physical register used when the CPU elevates to rank EL1 (OS Kernel stack).
+
+How They Work Together (The Connection)
+
+When an app triggers a system call:
+1. The CPU changes its state rank: EL becomes 1.
+2. Because EL is now 1, the internal CPU hardware wiring instantly disconnects from the SP_EL0 transistors and connects to the SP_EL1 transistors.
+So, EL is the mode number, and SP_ELx are the isolated hardware stack memories assigned to that mode.
+Does separating the rank (EL) from the physical tool (SP_ELx) help clear up how ARM64 manages its internal wiring?
