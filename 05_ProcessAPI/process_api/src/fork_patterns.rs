@@ -4,21 +4,21 @@ use std::process;
 use libc::fork;
 
 ///##### SUMMARY
-///> This function will 
+///> This function will
 ///   1. print pid
 ///   2. create libc::fork()
 ///   3. check if its not faild or process::exit(1)
 ///   4. in child print process::id() -> child pid
-///   5. in Parent side => 
+///   5. in Parent side =>
 ///      - rip child with waitpid()
-///      - print childs pid after ripping and own pid.
+///      - print child's pid after ripping and own pid.
 pub fn fork_() {
     println!(
         " Hello, (pid:{})
 ----------------------------------------------------------------------------------------------
 After calling fork() **EVERYTHING BILLOW EXECUTE 2 TIMES**
 1. in parent side. where fork returns 'child pid' (positive value).
-2. in child side. where fork return '0'
+2. in childe side. where fork return '0'
 🟣 we use 'FORK() RETURN value' in if-else to find parent vs child.
 ----------------------------------------------------------------------------------------------
 ",
@@ -49,7 +49,7 @@ After calling fork() **EVERYTHING BILLOW EXECUTE 2 TIMES**
 /// 1. fork => (x)
 /// 2. fork => (x, y)
 /// 3. match (x,y)=> parent(x,y), child-1(0,y), child-2(x,0) ,child-3(0,0)
-///     - in each part one who create child will rip it so: 
+///     - in each part one who create child will rip it so:
 ///         * parent will rip -> c1 and c2
 ///         * c1 will rip c4.
 ///
@@ -61,7 +61,7 @@ After calling fork() **EVERYTHING BILLOW EXECUTE 2 TIMES**
 /// | `WUNTRACED`  | Also report if child was stopped                              |
 /// | `WCONTINUED` | Also report if a stopped child was resumed                    |
 ///
-/// ``` rust 
+/// ``` rust
 /// let x = unsafe { libc::wait(<STATE_VALUE>) };
 /// libc::waitpid(pid, &mut status, <STATE_VALUE> );
 /// // eg
@@ -83,11 +83,11 @@ pub fn double_fork_n_wait() {
     }
 
     // (x,y) -> (0,Y)
-    //   🔽      🔽 
+    //   🔽      🔽
     // (x,0) -> (0,0)
     //
     //  Parent ---> child1
-    //                
+    //              
     //  child-2   child 3
     match (x, y) {
         (0, 0) => {
@@ -114,46 +114,44 @@ pub fn double_fork_n_wait() {
     }
 }
 
-/// ##### SUMMARY: 
-/// > IN this function: 
-///   1. fork 
+/// ##### SUMMARY:
+/// > IN this function:
+///   1. fork
 ///   2. in CHILD side: cmd , file , args => libc::execvp() => println("FAILD")
 ///   3. in PARENT side: waitpid.
 ///
-/// exec-execv-execp-execl 
+/// exec-execv-execp-execl
 /// l = line
 /// p = path (autofind)
 /// v = vector of args
-/// e = env 🌟🌟🌟🌟🌟 
-pub fn fork_n_execvp(){
+/// e = env 🌟🌟🌟🌟🌟
+pub fn fork_n_execvp() {
     let pid = process::id();
     let rc = unsafe { libc::fork() };
-    if rc < 0{
+    if rc < 0 {
         eprintln!("Fork faild linux return -1");
         process::exit(1);
     }
 
-    if rc ==0 {
+    if rc == 0 {
         let cmd = std::ffi::CString::new("wc").unwrap();
         let file = std::ffi::CString::new("p3.c").unwrap();
-        let args = [cmd.as_ptr() as *mut libc::c_char, file.as_ptr() as *mut libc::c_char, std::ptr::null_mut() ]; // needed all mutable
+        let args = [cmd.as_ptr() as *mut libc::c_char, file.as_ptr() as *mut libc::c_char, std::ptr::null_mut()]; // needed all mutable
 
-        let fork_ret =  unsafe { libc::execvp(cmd.as_ptr(), args.as_ptr()) };
-        eprintln!("Fork faild : {}",fork_ret);
+        let fork_ret = unsafe { libc::execvp(cmd.as_ptr(), args.as_ptr()) };
+        eprintln!("Fork faild : {}", fork_ret);
         process::exit(1);
-    }else{
+    } else {
         let mut s = 0;
-        let returning_child = unsafe { libc::waitpid(rc,&mut s, 0)};
-        println!("child returned:{}, paretn: {}",returning_child, pid);
+        let returning_child = unsafe { libc::waitpid(rc, &mut s, 0) };
+        println!("child returned:{}, paretn: {}", returning_child, pid);
     }
-
-
 }
 
-/// ##### SUMMARY: 
-/// > This function will 
+/// ##### SUMMARY:
+/// > This function will
 ///
-///   1. create fork 
+///   1. create fork
 ///   2. in CHILD SIDE close the STDOUT_FILENO (1)
 ///   3. open FD with name p4.output, (o_create,o_wronly,o_trunc, 0o700) permissions.
 ///         - this FD will acquire the closed 1 STDOUT_FILENO default.
@@ -229,4 +227,15 @@ pub fn fork_exec_open_close() {
     }
 }
 
-
+// pub fn fork_exec_open_close_x(){
+//     let pid = process::id();
+//
+//     let rc = unsafe { libc::fork() };
+//     if rc < 0{ process::exit(1)};
+//
+//     if rc ==0 {
+//
+//     }else{
+//
+//     }
+// }

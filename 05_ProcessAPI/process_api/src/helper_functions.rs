@@ -1,6 +1,8 @@
-use std::io::{self, Write};
-use std::process;
-use std::time::Duration;
+use std::{
+    io::{self, Write},
+    process,
+    time::Duration,
+};
 
 use crate::{fork_patterns, more};
 
@@ -9,9 +11,7 @@ fn read_line(prompt: &str) -> String {
     io::stdout().flush().unwrap(); // clean everting
 
     let mut buf = String::new();
-    io::stdin()
-        .read_line(&mut buf)
-        .expect("Falure to read line.");
+    io::stdin().read_line(&mut buf).expect("Falure to read line.");
     buf.trim().to_string()
 }
 
@@ -23,7 +23,7 @@ fn read_num(prompt: &str) -> Option<u64> {
         }
         match input.parse::<u64>() {
             Ok(n) => return Some(n),
-            Err(_) => println!("Not a valid number. try again or type 'exit'."),
+            Err(_) => println!("Nut a valid number. try again or type 'exit'."),
         }
     }
 }
@@ -44,14 +44,14 @@ pub fn print_loop(orignal_pid: u32) {
             None => {
                 println!("Bye!");
                 return;
-            }
+            },
         };
 
         match choice {
             0 => {
                 println!("Bye!");
                 return;
-            }
+            },
             n if (n as usize) <= TOPICS.len() && n > 0 => {
                 let (_, func) = TOPICS[n as usize - 1];
                 println!();
@@ -61,7 +61,7 @@ pub fn print_loop(orignal_pid: u32) {
                 }
                 println!("💟🩷💚💗💛❤️💙💜");
                 std::thread::sleep(Duration::from_secs(3));
-            }
+            },
             _ => println!("No Such Topic."),
         }
     }

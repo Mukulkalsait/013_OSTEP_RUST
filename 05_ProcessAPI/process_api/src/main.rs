@@ -1,5 +1,6 @@
-use helper_functions::print_loop;
 use std::process;
+
+use helper_functions::print_loop;
 
 mod fork_patterns;
 mod helper_functions;
