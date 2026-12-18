@@ -144,7 +144,7 @@ ok 2 questions,
     - network sockets, 
     - cpu/ memory and IO
     - every other part is being utilised in a way, 
-  > cpu threads are the SUPERHEROS like FLASH in marvels: FAST BUILDING BUILDERS,
+  > cpu workers are the SUPERHEROS like FLASH in marvels: FAST BUILDING BUILDERS,
    * the PROGRAM CODEBOOK is the PLAN OF BUILDING that
    * we are going to make in the ADDRESS SPACE,  
    * STACK is the basic HOME STRACTURE like COLLUMNS and BEAMS 
@@ -278,7 +278,7 @@ You are at Chapter 5, meaning Chapters 7–10 (Scheduling) are next. Let's refin
 * The Clockwork Tower (The Timer Interrupt): At the center of the city sits a massive clock tower. Every few milliseconds, the clock loudly ticks (a hardware timer interrupt). When it ticks, a loud bell forces the Flash worker to freeze mid-motion, drop their tools into the DP shelf (saving registers), and hand control back to the Mayor (The Kernel). This is how the OS prevents a rogue program from hogging Flash forever.
 * The Dispatcher (The Switchboard Operator): This operator physically unplugs the wires connecting Flash to Plot A and plugs them into Plot B.
 * The Policy Bureau (Scheduling Algorithms): Inside the DP, there is a rules committee. You will study different bureaus:
-   * FIFO Bureau: First building to ask for workers gets them until it's finished.
+* FIFO Bureau: First building to ask for workers gets them until it's finished.
    * SJF (Shortest Job First) Bureau: The smallest house project gets built first.
    * MLFQ Bureau (Multi-Level Feedback Queue): This is a massive, multi-tiered bureaucratic escalator. If a process uses Flash for too long without stopping, the DP kicks it down to a lower-priority tier. If a process spends its time waiting for I/O pipes, it stays at the high-priority top tier.
 

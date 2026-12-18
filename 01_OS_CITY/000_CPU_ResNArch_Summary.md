@@ -67,7 +67,7 @@ SP WIRES -> 🔘 (Electronic Swich ) / Multiplexer Controlled by CPSR mode
 /// --- 1. PRIVILEGE ENFORCEMENT ENGINE (Pure Hardware Gates) ---
 fn hardware_privilege_check(instruction: Instruction, current_cpl_or_el: u8) -> Result<(), CpuFault> {
     if instruction.is_privileged() { // G: Privileged Instruction
-        if current_cpl_or_el == 3 || current_cpl_or_el == 0 { // R: User MODE
+        if current_cpl_or_el == 3 || current_SP_EL == 0 { // R: User MODE
             trigger_hardware_fault(FaultType::GeneralProtectionFault); // Apps dies instantly
             return Err(CpuFault::AccessDenied);
         }
@@ -158,7 +158,35 @@ fn arm64_hardware_trap_handler() {
     | --System Bus wires-->| --Sys-Bus-->|----> Offset 4: [KSP] |
     | |  | +---------------------+ |
 
-  - RST0: Currently present on INCREDIBLY FAST Phy-CPU-Treansistor:=[RST]-> Only 64-bit Data => Os store StackPointer of Ring0
+  - RSP-0: Currently present on INCREDIBLY FAST Phy-CPU-Treansistor:=[RST]-> Only 64-bit Data => Os store StackPointer of Ring0
+    ```text
+    3. Step-by-Step: What Happens in Hardware on a Ring 3 → Ring 0 Switch
+
+    When a user program in Ring 3 triggers an interrupt or exception, the CPU hardware performs these exact steps in silicon:
+    1. Check Privilege Change: The CPU sees that the target interrupt handler runs in Ring 0, 
+    - while the current code is in Ring 3.
+
+    2. Locate TSS via TR: The CPU uses the hidden 64-bit base address cached inside the physical TR register 
+    - to find the TSS in memory (usually sitting in the L1 data cache).
+
+    3. Fetch RSP0 from Memory: The CPU reads the 64-bit value at TSS_Base + 0x04 (which is the RSP0 field).
+
+    4. Overwrite Physical RSP: The CPU temporarily saves the old Ring 3 RSP in an internal scratch latch, 
+    - then loads the fetched RSP0 value directly into the physical RSP register.
+
+    5. Push User Context: Now that the physical RSP register points to the kernel stack, 
+    - the hardware pushes the saved user SS, the saved user RSP, RFLAGS, CS, and RIP onto that kernel stack.
+    (Note: Once the CPU is inside Ring 0, any PUSH, POP, CALL, or RET instruction 
+
+    - modifies the physical RSP register directly—it does not update the RSP0 slot in the TSS, 
+    - which continues to hold the original top-of-stack address for the next Ring 3 → Ring 0 entry.)
+
+    If you'd like to explore this further, we can look at:
+    The exact byte-by-byte memory layout of the 104-byte 64-bit TSS 
+    - showing where RSP0 sitsHow Linux's load_sp0() 
+    - function writes to the TSS in RAM during a context switch
+    ```
+
   - BOOT SETUP TR:  
     - KERNAL > "[SBM]" (SECURE BOOT MEM) => TSS::new() {Struct Defined in CPU}
   - [IST] => Interrupt Stack Table (O to 7) -> OS use High Priority Intruptions.
@@ -197,12 +225,11 @@ fn arm64_hardware_trap_handler() {
   + 20 Logical Core => 20 Threads => 20 CPU => to OS.
   + ==Each Thread -> OWN private Set of **TR**==
     - ⏭️ RIP [Reg Instruction Pointer] ==Program Counter== => Addr of Very Next Machine Code.
-    - 🎯 RSP [Reg Stack Pointer] => (Top of Current App / Kernel Stack) -> in RAM.
-    - 👑  CS [Code Segment] => Tracks [CPR] at lowest 2 bites
-    - 🖥️  TR [Taks Reg] => Point to TSS (Process OR Kernel) in RAM.
+    - 🎯 RSP [Reg Stack Pointer] => (Top of Current App / Kernel Stack) -> (in RAM)
+    - 👑 CSR [Code Segment Registor] => 16bit -> lowest 2 bites Tracks [CPR] Current Previliged Level. (ON CPU )
+    - 🖥️ TR  [Taks Reg] => Point to TSS (Process OR Kernel) (in RAM)
 
   + **ALL ABOVE ARE SEPERATE FOR 1 LOGICAL CPU**
-    
  
 ###  [i5-13500HX] Contents
 > Unicore =>  
@@ -237,9 +264,9 @@ fn arm64_hardware_trap_handler() {
     ```text
     ┌─────────────────────────────────────────────────────────────────────────────────┐
     │               INTEL CORE i5-13500HX PROCESSOR (DIE / PACKAGE)                   │
-    │        ┌──────────────────────────────────────────────────────────┐             │
-    │        │ UNCORE / SYSTEM AGENT (PCIe 5.0, Memory Controller)      │             │
-    │        └──────────────────────────────────────────────────────────┘             │
+    │  ┌────────────────────────────────────────────────────────────────────────┐     │
+    │  │ NORTHAN BRIDGE - UNICORE / SYSTEM AGENT (PCIe 5.0, Memory Controller)  │     │
+    │  └────────────────────────────────────────────────────────────────────────┘     │
     │       ┌─────────────────────────────────────────────────────────────┐           │
     │       │ SHARED L3 CACHE (24 MB Smart Cache - Shared by all 20 cores)│           │
     │       └─────────────────────────────────────────────────────────────┘           │
@@ -284,8 +311,6 @@ fn arm64_hardware_trap_handler() {
 
 
 ## ARM64: 
- - 
- -
   
 ```text
  ┌─────────────────────────────────────────────────────────────────────────────────┐
