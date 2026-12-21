@@ -27,7 +27,7 @@ also cache is known part to me.
 # You are incredibly well-prepared for a non-CS student! Knowing about Rust's memory safety, tracking 20 specific system calls, and routinely using journalctl puts you way ahead of the curve. You are going to cruise through OSTEP.
 
 ------------------------------
-### 1. Page Table & TLB (The Memory Translators)
+### 1. Page Table & TLB (translation lookaside buffer) (The Memory Translators)
   - OS gives every program a fake, virtual map of memory starting at 0
   - But the actual physical RAM sticks are chaotic and fragmented.
 
