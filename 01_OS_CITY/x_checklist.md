@@ -90,6 +90,7 @@
   - Local APIC [AdvProgrammableIntuptController]: (Timer & Intruption Controller):
     - LocalTime, IntruptPriority, EndOfIntrupt Signal.
     - Teamwork with I/O APIC + Core-Core message.
+    - Voltage control ? 
   - ReturnStackBuffer[RSB] & StoreBuffPartetion: 
     - Per Thread -> FunctionCalls -> Pending Mem | No other corruption.
 
@@ -102,6 +103,31 @@
     - Shared L1/L2 TLBs [With PCID Tags] so T0 & T1 Seperate.
   - L1 & L2 Cache Shared: 48kb L1 Data, 32kb L1 Instruction, 1.25mb Private L2 Cache.
   
+### SHARED BY ALL THREADS & CORES: CPU wide:
+  - ["UNICORE-SYSTEM-AGENT"]
+  - 24mb L3 SmartCache -> High Speed Ring BUS to access.
+  - IMC(IntigratedMemController) -> DualChannel DDR4/5 -> DRAM access.
+  - PCIe 4/5 RootComplex + DMI Link: Shared I/O Lanes -> GPUs, NVMe SSDs, MoBo Chipset.
+  - Intel Thread Director: HW Microcontroller in CPU => Monitor Instructions -> Every Thread RealTime -> Hints OS on Scheduling.
+
+#### Vs AMD vs Apple M5
+
+***Fundamental ANALOGY***: 
+  - Every PhysicalCore Always Seperate: MMU TLB EE L1
+  - Every HW_Thread Seperate: only Architectural State.
+
+>>> [AMD]
+  - SMT EveryWhere -> 1 Core => 2 Threads
+    - `Commons`: MMUs, TLBs, EE,48k L1Data,32k L1InstrPointer.
+    - `Seperate`: ArcRegisters,RIPs,CR3s
+  - StrictlyPrivate L2: Never Shared in Cores, Each Core 1Mb L2.
+  - AMD Seperate 8Cores -> `CHIPSET` (Physical Die) | 16core => 2 dies. 
+  - Each CHIPSET 32mb L3 Cache.
+  - To share data on Chipset_0 -> Chipset_1 => [AMD InfinityFabcic](Seperate I/O Die) -> Higher Latency.
+
+>>> Apple M5
+  - 
+
 --- 
 
 # 2.
