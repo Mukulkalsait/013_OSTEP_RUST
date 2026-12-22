@@ -199,7 +199,15 @@
   - SIGKILL: ATOMIC BOMB home -> everything vaporise No return.
   eg...
 
+---
+---
 # LETS CHANGE THE WORLD: 
+---
+---
+```rust 
+// R: CHANGE THE BILLOW INFORMATION INTO VISUAL CITY...
+```
+
   1. sepearte HUGE ADDR SPACE into 20 cities: 
 >>> ["Intel"]
    - 2*6 big cities {State_0}
@@ -211,21 +219,23 @@
    - Single Core -> Sin Thr * 6 => E   core {State}
    - Completely different L1,L2 and SLC caches.
 
-  2. Each City will have:
-  >> SMT City:
-   - Devided into 2 Threads {CLANS} => Common Administration.
-   - MMU, TLBs, ExeEng Unit, L1(d/i), L2, ALU, FPUs, SIMD, FrontEnd Decoders.
-   - Strictly Private L2 Cache {AMDs}
-  >> NON SMT City (NO Clan):
-   - EE, MMU, TLBs, L1 + All Registors.
-   - Massive PRIVATE L1 Cache (32Bit ARM Ins) 320kb(S/P-core)/192kb(E-core)
+### 1.Complete COUNTRY has: 
+   - Unicore-SysAgent {Centerl Goverment}
+   - L3, IntigratedMemController
+   - PCIE root Complex & DMI link
+  >>> M5:
+   - 8Mb SLC (Sys Level Cache) => Front of LPDDR5x Mem Controller
+   - CPU + GPU + Neural Engine => access SLCs. => `Zero-Copy Data shair.`
 
-  3. Each Thread {Clan}:
-   - GP-Reg (rax,rbx,rsp,etx..)
-   - Architectural Reg, RIP, SegReg, RFlags(L1 caches seperation), [Control-MemReg] (CR0..CR4) CR3-->PageTable, SIMD
-   - APIC (AdvProgrammable-Intupt-Controller): LocalTime, Intruption, EndOfIntrupt | RSB (returnStackBuf)
-  
-### States: 
+
+|Uncore Role|Intel (e.g., i5-13500HX)|AMD Ryzen (Zen 5)|Apple Silicon (e.g., M5)|
+| --- | --- | --- | --- |
+|Shared Last-Level Cache| L3 Smart Cache (Ring Bus slices)|L3 Cache (inside each CCD)|System Level Cache (SLC) (shared by CPU, GPU, & NPU)|
+| Interconnect Fabric |Ring Bus (or Mesh on servers)|Infinity Fabric (Data Fabric + Control Fabric)|Apple Silicon Fabric (high-bandwidth unified crossbar)|
+| Memory & I/O Controllers |System Agent (IMC, PCIe, Display)|cIOD (Client I/O Die) or SoC block|Unified Memory Controllers & I/O blocks on the SoC|
+
+
+### 2.States: 
   1. Different in Different arch.
   >>> INTEL    : P-Core vs E-Cores
   >>> AMD      : 8 Cores Separate CoreComplexDie.
@@ -236,15 +246,25 @@
   3. Apple M5:
    - Massive State Wide L2 Cache: 16Mb S/P-core 6Mb E-core.
 
-### Complete COUNTRY has: 
-   - UnicoreSysAgent
-   - L3, IntigratedMemController
-   - PCIE root COmplex & DMI link
-   - 
+### 3.Each City will have:
+  >> SMT City:
+   - Devided into 2 Threads {CLANS} => Common Administration.
+   - MMU, TLBs, ExeEng Unit, L1(d/i), L2, ALU, FPUs, SIMD, FrontEnd Decoders.
+   - Strictly Private L2 Cache {AMDs}
+  >> NON SMT City (NO Clan):
+   - EE, MMU, TLBs, L1 + All Registors.
+   - Massive PRIVATE L1 Cache (32Bit ARM Ins) 320kb(S/P-core)/192kb(E-core)
+   - Multi CR3 -> TTBR0_EL1(user) + TTBR1_EL1(Kernel)
 
+### 4.Each Thread {Clan}:
+   - GP-Reg (rax,rbx,rsp,etx..)
+   - Architectural Reg, RIP, SegReg, RFlags(L1 caches seperation), [Control-MemReg] (CR0..CR4) CR3-->PageTable, SIMD
+   - APIC (AdvProgrammable-Intupt-Controller): LocalTime, Intruption, EndOfIntrupt | RSB (returnStackBuf)
 
-
-
+---
+---
+---
+---
 # CLOCK TOWER: 
 [ Motherboard Clock Generator ]
  └── Universal Base Clock (BCLK — typically 100 MHz)
