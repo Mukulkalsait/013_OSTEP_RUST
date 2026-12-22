@@ -40,3 +40,91 @@
   - Segment Registers (x86 legacy/TLS): 
     - Mostly flat in 64-bit mode, except FS and GS,
     - OS kernels use as fast base pointers for thread-local storage (TLS) and per-CPU kernel structures.
+
+---
+---
+---
+
+
+### 1. General-Purpose Reg: 
+  - Storage slots -> 0.1 nanosec -> Variables..
+    - 64bit | 16x  x86-64 | 31x Arm | 
+    - rax rbx rcx ...
+
+### 2. Accmulator Reg: 'RAX'
+  - Math Prefered regsitor 'RAX' (old) now any GP-reg can do this.
+  - Do math here -> get result here.
+  - Preffered fro Division / String Data
+ 
+### 3. Program Counter / Instruction Pointer. {Next turn on Map}
+  - Next Instruction Addr Holder
+  - [if else/ Switch Case] -> Multy roads | [Loop] Circut Racing Track | [Exception] Random Location Teleport | [Fn] Lane Change
+
+### 4. Instruction Registor: {Your Location}
+  - Store Instruction of Instruction Pointer once its fetched.
+  - Decoder Read it
+  - execute
+
+### 5. Memory Addr Registor: MAR:
+  - when cpu need Data Read/Write or Instruction Fetch AT xxxx on RAM.
+  - addr xxxx -> put in `MAR` | Cordanetes of Data in ram.
+  - 64 bit wide => 16 ExaBite Ram Addresses. We only ahve 16gb
+
+### 6. Memory Data Registor: MDR: (Memory Buffer Reg) {Loading Truck/Docker}
+  - [CPU <==> 'MDR' <==> RAM] | 64bit wide Middle Man.
+  - [RAM -> CPU] :  MDR stores the data fetched by MAR
+  - [CPU -> RAM] :  MDR stores the data That MAR is going to transfer to RAM.
+
+### 7. Stack Pointer: LIFO [ RSP - x86 | SP - ARM64 ]
+  - Top of Stack `Last Come First Out`
+  - Stack Grow DownWords -> Lower Addresses.
+  - If Lost -> StackOverflow.
+  - 16bit Alignment "IMP"
+  - 
+
+### 8. Base Pointer/ Frame Pointer: RBP :
+  - Begining of current function Stack Frame.
+  - Stays locked for full Function Executioni.
+  - Stack Tracing | DEBUGING | Revers Eng.
+  - `"Frame Pointer Emmission"` :
+    - Not using RBP for base point and utilizing for Something else.
+    - Optimised Released/Production Builds.
+    - Hard Debuging.
+
+### 9. Index Registors: Ofset Holder | Fast Array Looping : RSI , RDI:
+  - RSI : Register Source Index
+  - RDI : Register Destination Index
+  - SystemWide/System-V calling Convension: Linux
+
+### Status Registors: RFlags: {Dashboard Lights}
+  - Z | C | O | S
+  - **Every Arthmetic & Comparision Instruction** => [Automatically Change Flags |>] Decision/Choice Made by CPU
+  - Every If/MatchSteatement --> Compiled to Comparision (which Set FLAGS) --> Conditional Jump --> Flag Set.
+
+### FLOATING-Point Registors: 
+  - 128bit XMM(SSE) -> 256bit YMM(AVX) -> 512bit ZMM(AVX-521)
+  - Huge Parallel Crunching of Data | Heavy Data.
+  - Gaming/VideoEditing/ScientificCOmputing/ML
+
+### Segment Registors: 
+  - Segment List Registors: 
+    - CS-Code, DS-Data, SS-Stack, ES-Spare, FS- ,GS-
+    - Used to locate data.
+    - Now replaced by Modern 64bit FLAT Mem Lane, 
+    - FS-Linux , GS-Win still used for thread Local Storage.
+
+### Control Registors: [CR0..CR4]
+  - [CR_]:
+   - 0. Protected mode, Paging, FPU,
+   - 1.
+   - 2.
+   - 3. Base Addr of Page Table [Multiple in ARM via Banked Reg -> CPSR]
+   - 4. CPU extensions
+  - Kernal only Access.
+### Vectors and SIMD registors: 
+  - Heavy Weight
+  - SIMD => Single Instruction Multiple Data.
+    - XMM -> 4*32bitFloat Point => 128bit (SSE) -> 8* YMM, 16* ZMM in Floating point.
+    - Metrix Multiplecation.
+    - Modern ZMM => 32* AVX-512... => Massive storage.
+
