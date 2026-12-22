@@ -110,23 +110,38 @@
   - PCIe 4/5 RootComplex + DMI Link: Shared I/O Lanes -> GPUs, NVMe SSDs, MoBo Chipset.
   - Intel Thread Director: HW Microcontroller in CPU => Monitor Instructions -> Every Thread RealTime -> Hints OS on Scheduling.
 
-#### Vs AMD vs Apple M5
 
-***Fundamental ANALOGY***: 
-  - Every PhysicalCore Always Seperate: MMU TLB EE L1
-  - Every HW_Thread Seperate: only Architectural State.
+#### vs AMD vs Appple M5
+*`ANALOGY: Every PhyCORE separates => MMU, TLBs, EE, L1 Caches | Every HW_Thread Seperates => Architectural States only.`*
 
->>> [AMD]
-  - SMT EveryWhere -> 1 Core => 2 Threads
-    - `Commons`: MMUs, TLBs, EE,48k L1Data,32k L1InstrPointer.
-    - `Seperate`: ArcRegisters,RIPs,CR3s
-  - StrictlyPrivate L2: Never Shared in Cores, Each Core 1Mb L2.
-  - AMD Seperate 8Cores -> `CHIPSET` (Physical Die) | 16core => 2 dies. 
-  - Each CHIPSET 32mb L3 Cache.
-  - To share data on Chipset_0 -> Chipset_1 => [AMD InfinityFabcic](Seperate I/O Die) -> Higher Latency.
+>>>AMD:
+  1. 1 Core => 2 THread | SMT everywhere.
+   - Core has: MMU, TLBs, EE, 48kbL1Data, 32kbL1Ins,1MB L2 Private Caches.
+   - Thread Seperates: ArchRegs, RIP, CR3.
+  2. L3 Boundries (CCD/CCX):
+   - 8 Cores => [Core Complex Die]=> Physical separate Die => (CCD-0 + CCD-1) => [[**16 core Processor**]]
+   - Per CCD => 32MB L3 Caches
+   - if CCD_0 wants to talk to CCD_1 => [{AMD Infinity Fabric}] (Separate I/O die) --> Latency increased.
 
->>> Apple M5
-  - 
+>>>Apple M5: **`Goal: Massive Single-Threaded Die + Unified Memory.`**
+  1. No SMT (1-Core => 1-Thread)
+   - Core has: EE, MMU, TLBs, L1.
+  2. Massive Private L1 Caches.
+   - ARM64 Instructions width (32Bit) Always `-->` SuperWide Cores 10-wide decode/dispatch M5 Super.
+   - Huge Private L1.
+     - 192kb L1I + 128kb L1D => S/P-core
+     - 128kb L1I + 64kb L1D  => E core
+  3. Cluster Shared L2 Caches.
+   - All S/P Core shared Massive 16mb L2 Caches.
+   - All E cores Seperate 6mb L2 Caches.
+  4. SLC [SystemLevelCaches] instead of L3:
+   - instead of just CPU Apple share L3 Over CPU + GPU => System Level Caches.
+   - build right in front of Unified LPDDR5x MemController.
+     `Advantages: Zero Copy Data Shairing on CPU -> GPU / AI Acceleration`
+  5. ARM64 => 2 Page Tables | instead single CR3 register => 
+   - TT_BR0_EL1 "User Space VirtualAddr 0x0000..."
+   - TT_BR1_EL1 "Kernel Space VirtualAddr 0xFFFF..."
+     - NO Swapping => CPU wiring flip.
 
 --- 
 
@@ -186,9 +201,40 @@
 
 # LETS CHANGE THE WORLD: 
   1. sepearte HUGE ADDR SPACE into 20 cities: 
-   - 2*6 big cities CLUSTER
-   - 4*2 small cities Cluster.
-  2. Each cluster will have 
+>>> ["Intel"]
+   - 2*6 big cities {State_0}
+   - 4*2 small cities {State_1}
+>>> Or ["AMD"]
+   - ( 2*8 Big City States ) * 2 Core Cluster Die {States}
+>>> Or ["Apple M5"]
+   - Single Core -> Sin Thr * 8 => S/P core {State}
+   - Single Core -> Sin Thr * 6 => E   core {State}
+   - Completely different L1,L2 and SLC caches.
+
+  2. Each City will have:
+  > SMT City:
+   - Devided into 2 Threads {CLANS} => Common Administration.
+   - MMU, TLBs, ExeEng Unit, L1(d/i), L2, ALU, FPUs, SIMD, FrontEnd Decoders.
+   - Strictly Private L2 Cache {AMDs}
+
+  3. Each Thread {Clan}:
+   - GP-Reg (rax,rbx,rsp,etx..)
+   - Architectural Reg, RIP, SegReg, RFlags(L1 caches seperation), [Control-MemReg] (CR0..CR4) CR3-->PageTable, SIMD
+   - APIC (AdvProgrammable-Intupt-Controller): LocalTime, Intruption, EndOfIntrupt | RSB (returnStackBuf)
+   -
+
+### States: 
+  1. Different in Different arch.
+  >>> INTEL    : P-Core vs E-Cores
+  >>> AMD      : 8 Cores Separate CoreComplexDie.
+  >>> Apple M5 : S/P-Core vs E-Cores
+
+### Complete COUNTRY has: 
+   - UnicoreSysAgent
+   - L3, IntigratedMemController
+   - PCIE root COmplex & DMI link
+   - 
+
 
 
 

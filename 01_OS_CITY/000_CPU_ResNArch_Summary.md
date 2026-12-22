@@ -263,7 +263,7 @@ fn arm64_hardware_trap_handler() {
     - Crucially, each thread has its own CR3 register 
     - pointing to its own page table root, 
     - allowing two completely different processes to run simultaneously on the same core.
-  - Local APIC (Interrupt Controller): 
+  - Local APIC (Interrupt Controller): Advanced Programable Intrupt Controller.
     - Each logical thread receives its own timer and hardware interrupts independently.
   - Return Stack Buffer (RSB) & Store Buffer Partitioning: 
     - Small per-thread tracking structures 
@@ -369,14 +369,14 @@ fn arm64_hardware_trap_handler() {
  - [AMD] Classic clean and uniform x86 model:
  - SMT Everywhere: 
    - Zen 5/5c core: 2 hardware threads
-   - threads duplicate architectural registers, RIP, and CR3, while 
    - sharing the core's MMU, TLBs, execution units, 48 KB L1D, and 32 KB L1I.
+   - threads duplicate architectural registers, RIP, and CR3, while 
  - Strictly Private L2 Caches: 
    - AMD never shares L2 caches between cores. 
    - Every single core gets its own private 1 MB L2 cache. 
  - Chiplet L3 Boundary (CCX / CCD): 
    - DESKTOP Ryzen (like a 12-core or 16-core chip) => 
-     - cores are split across separate physical silicon chiplets (CCDs)
+     - cores are split across separate physical silicon chiplets (CCDs) CoreComplexDie
      - up to 8 cores each. 
      - 8-core chiplet shares its own 32 MB L3 cache.
      - If a thread on Chiplet 0 needs data sitting in Chiplet 1's L3 cache
@@ -649,4 +649,5 @@ x  ??????????          -> 0xC000,0083-> ??????
     - The OS kernel uses this invariant counter for clock_gettime() and thread scheduling timers.
 
 - Are you mapping out how CPU frequency scaling (DVFS) affects thread scheduling and latency, or looking into how the OS reads the Invariant TSC for high-precision timers?
+
 
