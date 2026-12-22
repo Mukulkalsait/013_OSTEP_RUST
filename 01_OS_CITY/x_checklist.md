@@ -212,22 +212,29 @@
    - Completely different L1,L2 and SLC caches.
 
   2. Each City will have:
-  > SMT City:
+  >> SMT City:
    - Devided into 2 Threads {CLANS} => Common Administration.
    - MMU, TLBs, ExeEng Unit, L1(d/i), L2, ALU, FPUs, SIMD, FrontEnd Decoders.
    - Strictly Private L2 Cache {AMDs}
+  >> NON SMT City (NO Clan):
+   - EE, MMU, TLBs, L1 + All Registors.
+   - Massive PRIVATE L1 Cache (32Bit ARM Ins) 320kb(S/P-core)/192kb(E-core)
 
   3. Each Thread {Clan}:
    - GP-Reg (rax,rbx,rsp,etx..)
    - Architectural Reg, RIP, SegReg, RFlags(L1 caches seperation), [Control-MemReg] (CR0..CR4) CR3-->PageTable, SIMD
    - APIC (AdvProgrammable-Intupt-Controller): LocalTime, Intruption, EndOfIntrupt | RSB (returnStackBuf)
-   -
-
+  
 ### States: 
   1. Different in Different arch.
   >>> INTEL    : P-Core vs E-Cores
   >>> AMD      : 8 Cores Separate CoreComplexDie.
   >>> Apple M5 : S/P-Core vs E-Cores
+
+  2. ADM: 
+   - State L3: Infinity-Fabric I/O-Die for EnterState Travel. (Cross Chip Latency)
+  3. Apple M5:
+   - Massive State Wide L2 Cache: 16Mb S/P-core 6Mb E-core.
 
 ### Complete COUNTRY has: 
    - UnicoreSysAgent

@@ -394,9 +394,9 @@ fn arm64_hardware_trap_handler() {
   - Massive Private L1 Caches: 
     - Because ARM64 instructions are fixed-width (32-bit) 
     - & Apple cores are extraordinarily wide (up to 10-wide decode/dispatch on the M5 Super/P-cores)
-    - Apple gives each core huge private L1 caches—192 KB
-    - L1I + 128 KB L1D per S/P-core
-    - and 128 KB L1I + 64 KB L1D per E-core (3× to 4× larger than x86 L1 caches). 
+    - Apple gives each core huge private L1 caches—
+    - 192 KB L1I + 128 KB L1D per S/P-core
+    - 128 KB L1I + 64 KB L1D per E-core (3× to 4× larger than x86 L1 caches). 
  2. Cluster-Shared L2 Instead of Private L2: 
   - Apple flips Intel's hierarchy: Rather than giving P-cores private L2s,
   - all S/P-cores share a massive 16 MB L2 cache
